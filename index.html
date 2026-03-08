@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داشبورد متابعة المعلمين</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#007b7b;--teal-l:#009e9e;--teal-d:#005a5a;--bg:#0a1628;--bg2:#0f1f3a;--bg3:#142647;--card:rgba(255,255,255,0.04);--cb:rgba(0,180,180,0.2);--text:#e8f4f4;--dim:#8aaabb;--green:#22c55e;--yellow:#eab308;--orange:#f97316;--brown:#d97706;--red:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(0,123,123,0.08),transparent 60%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:0 20px;}
+header{background:linear-gradient(135deg,var(--teal-d),var(--bg2));border-bottom:1px solid var(--cb);position:sticky;top:0;z-index:200;box-shadow:0 4px 30px rgba(0,0,0,.5);}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;gap:16px;flex-wrap:wrap;}
+.hlogo{display:flex;align-items:center;gap:12px;}
+.hicon{width:44px;height:44px;background:linear-gradient(135deg,var(--teal-l),var(--teal-d));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 14px rgba(0,180,180,.3);}
+.htitle h1{font-size:18px;font-weight:800;color:#fff;}
+.htitle p{font-size:11px;color:var(--dim);}
+.hmeta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.mbadge{background:rgba(0,180,180,.1);border:1px solid var(--cb);border-radius:8px;padding:5px 12px;font-size:11px;color:var(--dim);text-align:center;}
+.mbadge strong{display:block;color:var(--teal-l);font-size:13px;font-weight:700;}
+.sel-sec{padding:24px 0 16px;}
+.sel-card{background:linear-gradient(135deg,rgba(0,123,123,.15),rgba(0,60,80,.2));border:1px solid var(--cb);border-radius:18px;padding:22px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.sel-card label{font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap;}
+.sw{flex:1;min-width:260px;position:relative;}
+.sw::after{content:'▼';position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--teal-l);font-size:9px;pointer-events:none;}
+select.tsel{width:100%;background:rgba(255,255,255,.06);border:1.5px solid var(--cb);border-radius:11px;padding:11px 16px 11px 36px;color:#fff;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:500;appearance:none;cursor:pointer;transition:.2s;direction:rtl;}
+select.tsel:focus{outline:none;border-color:var(--teal-l);box-shadow:0 0 0 3px rgba(0,180,180,.15);}
+select.tsel option{background:#142647;color:#fff;}
+.id-box{display:flex;align-items:center;gap:8px;background:rgba(0,180,180,.08);border:1px solid var(--cb);border-radius:11px;padding:9px 18px;min-width:200px;}
+.id-box span:first-child{font-size:11px;color:var(--dim);white-space:nowrap;}
+.id-val{font-size:17px;font-weight:800;color:var(--teal-l);letter-spacing:1px;}
+.save-bar{display:none;align-items:center;justify-content:space-between;background:rgba(0,123,123,.15);border:1px solid var(--cb);border-radius:12px;padding:10px 20px;margin-bottom:16px;gap:12px;flex-wrap:wrap;}
+.save-bar.show{display:flex;}
+.save-bar .warn{font-size:13px;color:var(--yellow);}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.sbtn{background:linear-gradient(135deg,var(--teal-l),var(--teal-d));border:none;border-radius:10px;padding:9px 22px;color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;}
+.sbtn:hover{opacity:.85;transform:translateY(-1px);}
+.ebtn{background:rgba(255,255,255,.07);border:1px solid var(--cb);border-radius:10px;padding:9px 18px;color:var(--teal-l);font-family:'Tajawal',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;}
+.ebtn:hover{background:rgba(0,180,180,.15);}
+.saved-msg{color:var(--green);font-size:13px;display:none;}
+.tabs{display:flex;gap:5px;padding:0 0 18px;border-bottom:1px solid var(--cb);margin-bottom:24px;}
+.tab{background:transparent;border:1.5px solid transparent;border-radius:9px;padding:8px 18px;color:var(--dim);font-family:'Tajawal',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;}
+.tab:hover{border-color:var(--cb);color:var(--text);}
+.tab.on{background:linear-gradient(135deg,var(--teal-d),var(--teal));border-color:var(--teal-l);color:#fff;box-shadow:0 4px 14px rgba(0,123,123,.3);}
+.tc{display:none;animation:fi .3s ease;}
+.tc.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;}
+.sc{background:var(--card);border:1px solid var(--cb);border-radius:14px;padding:18px;text-align:center;position:relative;overflow:hidden;transition:.2s;}
+.sc:hover{transform:translateY(-2px);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.sc.g::before{background:var(--green)}.sc.y::before{background:var(--yellow)}.sc.o::before{background:var(--orange)}.sc.br::before{background:var(--brown)}.sc.r::before{background:var(--red)}
+.sc .n{font-size:34px;font-weight:900;line-height:1;margin-bottom:5px;}
+.sc.g .n{color:var(--green)}.sc.y .n{color:var(--yellow)}.sc.o .n{color:var(--orange)}.sc.br .n{color:var(--brown)}.sc.r .n{color:var(--red)}
+.sc .l{font-size:12px;color:var(--dim);font-weight:500;}
+.sc .p{font-size:11px;color:var(--dim);margin-top:3px;}
+.score-sec{background:linear-gradient(135deg,rgba(0,123,123,.2),rgba(0,40,60,.3));border:1px solid var(--cb);border-radius:18px;padding:24px 28px;display:flex;align-items:center;gap:28px;margin-bottom:24px;flex-wrap:wrap;}
+.s-circle{width:100px;height:100px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid;flex-shrink:0;}
+.s-circle.c-m{border-color:var(--green);background:rgba(34,197,94,.12);}
+.s-circle.c-jj{border-color:var(--yellow);background:rgba(234,179,8,.12);}
+.s-circle.c-j{border-color:var(--orange);background:rgba(249,115,22,.12);}
+.s-circle.c-r{border-color:var(--brown);background:rgba(217,119,6,.12);}
+.s-circle.c-gm{border-color:var(--red);background:rgba(239,68,68,.12);}
+.s-pct{font-size:24px;font-weight:900;}
+.c-m .s-pct{color:var(--green)}.c-jj .s-pct{color:var(--yellow)}.c-j .s-pct{color:var(--orange)}.c-r .s-pct{color:var(--brown)}.c-gm .s-pct{color:var(--red)}
+.s-lbl{font-size:10px;color:var(--dim);}
+.s-info h2{font-size:20px;font-weight:800;color:#fff;margin-bottom:5px;}
+.s-info p{font-size:12px;color:var(--dim);line-height:1.7;}
+.s-desc{background:rgba(0,0,0,.2);border-radius:9px;padding:10px 16px;font-size:12px;color:var(--dim);border-right:3px solid var(--teal);margin-top:8px;}
+/* RATING BADGE */
+.rb{display:inline-flex;align-items:center;justify-content:center;padding:5px 13px;border-radius:18px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.15s;border:1px solid;}
+.rb:hover{transform:scale(1.07);opacity:.85;}
+.rb.m{background:rgba(34,197,94,.15);color:var(--green);border-color:rgba(34,197,94,.3);}
+.rb.jj{background:rgba(234,179,8,.15);color:var(--yellow);border-color:rgba(234,179,8,.3);}
+.rb.j{background:rgba(249,115,22,.15);color:var(--orange);border-color:rgba(249,115,22,.3);}
+.rb.mr{background:rgba(217,119,6,.15);color:var(--brown);border-color:rgba(217,119,6,.3);}
+.rb.gm{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3);}
+.tw{background:var(--card);border:1px solid var(--cb);border-radius:14px;overflow:hidden;margin-bottom:20px;}
+.th{background:linear-gradient(135deg,rgba(0,123,123,.3),rgba(0,60,80,.3));padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.th h3{font-size:14px;font-weight:700;color:#fff;}
+.th span{font-size:11px;color:var(--dim);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:rgba(0,0,0,.2);padding:10px 12px;font-size:11px;font-weight:700;color:var(--teal-l);text-align:center;border-bottom:1px solid var(--cb);white-space:nowrap;}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:.15s;}
+tbody tr:hover{background:rgba(0,180,180,.05);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:8px 10px;font-size:12px;color:var(--text);text-align:center;vertical-align:middle;}
+td.wk{font-weight:700;color:var(--teal-l);font-size:13px;white-space:nowrap;}
+.ovx{overflow-x:auto;}
+/* POPUP */
+.edit-cell{position:relative;}
+.rating-popup{display:none;position:absolute;top:calc(100% + 4px);right:50%;transform:translateX(50%);background:#0f1f3a;border:1.5px solid var(--cb);border-radius:12px;padding:7px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.7);min-width:130px;flex-direction:column;gap:4px;}
+.rating-popup.open{display:flex;}
+.rp-opt{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:.15s;}
+.rp-opt:hover{opacity:.75;}
+.rp-opt.m{color:var(--green);background:rgba(34,197,94,.15);}
+.rp-opt.jj{color:var(--yellow);background:rgba(234,179,8,.15);}
+.rp-opt.j{color:var(--orange);background:rgba(249,115,22,.15);}
+.rp-opt.mr{color:var(--brown);background:rgba(217,119,6,.15);}
+.rp-opt.gm{color:var(--red);background:rgba(239,68,68,.15);}
+/* TASKS */
+.tg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px;}
+.tg{background:var(--card);border:1px solid var(--cb);border-radius:14px;overflow:hidden;}
+.tg-hdr{background:linear-gradient(135deg,rgba(0,123,123,.25),rgba(0,50,70,.3));padding:12px 18px;}
+.tg-hdr h4{font-size:13px;font-weight:700;color:var(--teal-l);margin-bottom:8px;}
+.tg-meta{display:flex;gap:8px;flex-wrap:wrap;}
+.tg-inp{background:rgba(255,255,255,.07);border:1px solid var(--cb);border-radius:7px;padding:6px 10px;color:#fff;font-family:'Tajawal',sans-serif;font-size:12px;flex:1;min-width:80px;}
+.tg-inp::placeholder{color:var(--dim);}
+.tg-inp:focus{outline:none;border-color:var(--teal-l);}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;border-bottom:1px solid rgba(255,255,255,.04);}
+.trow:last-child{border-bottom:none;}
+.trow-name{color:var(--dim);font-size:13px;}
+/* SPEC */
+.spec-sec{background:var(--card);border:1px solid var(--cb);border-radius:14px;padding:20px;margin-bottom:20px;}
+.spec-sec h3{font-size:14px;font-weight:700;color:var(--teal-l);margin-bottom:16px;}
+.spec-row{display:flex;gap:12px;flex-wrap:wrap;}
+.sf{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px;}
+.sf label{font-size:11px;color:var(--dim);font-weight:600;}
+.sinp{background:rgba(255,255,255,.07);border:1.5px solid var(--cb);border-radius:10px;padding:10px 14px;color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;width:100%;}
+.sinp:focus{outline:none;border-color:var(--teal-l);}
+.sinp[readonly]{background:rgba(0,180,180,.05);color:var(--teal-l);}
+/* MONTHLY */
+.minp{background:rgba(255,255,255,.06);border:1px solid var(--cb);border-radius:7px;color:#fff;font-family:'Tajawal',sans-serif;padding:5px 8px;font-size:12px;width:100%;min-width:80px;}
+.minp:focus{outline:none;border-color:var(--teal-l);}
+.msel{background:rgba(0,20,50,.8);border:1px solid var(--cb);border-radius:7px;color:var(--teal-l);font-family:'Tajawal',sans-serif;padding:5px 8px;font-size:12px;cursor:pointer;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px;background:rgba(0,0,0,.2);border-top:1px solid var(--cb);}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);}
+.ld{width:9px;height:9px;border-radius:50%;}
+.empty{text-align:center;padding:50px 20px;color:var(--dim);}
+.empty .ico{font-size:44px;margin-bottom:14px;opacity:.4;}
+.empty p{font-size:14px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,var(--teal-d),var(--teal));border-radius:12px;padding:12px 24px;color:#fff;font-size:13px;font-weight:600;z-index:9999;transition:.35s;opacity:0;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--teal-d);border-radius:3px;}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.tg-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.score-sec{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<style>
+#login-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #0a1628;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Tajawal', sans-serif;
+}
+.login-box {
+  background: linear-gradient(135deg, #0f1f3a, #142647);
+  border: 1.5px solid rgba(0,180,180,0.3);
+  border-radius: 24px;
+  padding: 48px 40px;
+  width: 360px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+.login-box .logo {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, #009e9e, #005a5a);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin: 0 auto 20px;
+  box-shadow: 0 4px 20px rgba(0,180,180,0.3);
+}
+.login-box h2 { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+.login-box p  { font-size: 12px; color: #8aaabb; margin-bottom: 28px; }
+.login-box input {
+  width: 100%;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(0,180,180,0.25);
+  border-radius: 12px;
+  padding: 13px 18px;
+  color: #fff;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 18px;
+  letter-spacing: 4px;
+  text-align: center;
+  margin-bottom: 16px;
+  outline: none;
+  transition: .2s;
+}
+.login-box input:focus { border-color: #009e9e; box-shadow: 0 0 0 3px rgba(0,180,180,0.15); }
+.login-box button {
+  width: 100%;
+  background: linear-gradient(135deg, #009e9e, #005a5a);
+  border: none; border-radius: 12px;
+  padding: 13px; color: #fff;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: .2s;
+}
+.login-box button:hover { opacity: .85; transform: translateY(-1px); }
+.login-error {
+  color: #ef4444; font-size: 13px;
+  margin-top: 12px; display: none;
+  animation: shake .3s ease;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+.login-box .footer-note { font-size: 11px; color: #4a6a7a; margin-top: 20px; }
+</style>
+
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="logo">📊</div>
+    <h2>داشبورد متابعة المعلمين</h2>
+    <p>مدرسة السليل الثانوية — جازان</p>
+    <input type="password" id="pwd-input" placeholder="••••" 
+           onkeydown="if(event.key==='Enter')checkPwd()" autofocus>
+    <button onclick="checkPwd()">🔓 دخول</button>
+    <div class="login-error" id="login-error">❌ كلمة المرور غير صحيحة</div>
+    <p class="footer-note">Vision 2030 — وزارة التعليم</p>
+  </div>
+</div>
+
+<script>
+function checkPwd(){
+  const v = document.getElementById('pwd-input').value;
+  if(v === '2026'){
+    document.getElementById('login-overlay').style.display='none';
+    sessionStorage.setItem('auth_ok','1');
+  } else {
+    const err = document.getElementById('login-error');
+    err.style.display='block';
+    const inp = document.getElementById('pwd-input');
+    inp.value='';inp.focus();
+    inp.style.borderColor='#ef4444';
+    setTimeout(()=>{inp.style.borderColor='rgba(0,180,180,0.25)';},1500);
+  }
+}
+// Auto-check if already authenticated
+if(sessionStorage.getItem('auth_ok')==='1'){
+  document.addEventListener('DOMContentLoaded',()=>{
+    const ov=document.getElementById('login-overlay');
+    if(ov)ov.style.display='none';
+  });
+}
+</script>
+
+
+<header>
+  <div class="hdr">
+    <div class="hlogo">
+      <div class="hicon">📊</div>
+      <div class="htitle">
+        <h1>داشبورد متابعة أعمال المعلمين</h1>
+        <p>مدرسة السليل الثانوية — إدارة التعليم بمنطقة جازان</p>
+      </div>
+    </div>
+    <div class="hmeta">
+      <div class="mbadge"><strong id="tc">29</strong>معلم</div>
+      <div class="mbadge"><strong>1447هـ</strong>العام الدراسي</div>
+      <div class="mbadge"><strong>Vision 2030</strong>وزارة التعليم</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="sel-sec">
+    <div class="sel-card">
+      <label>🔍 اختر المعلم:</label>
+      <div class="sw">
+        <select class="tsel" id="tsel" onchange="loadTeacher(this.value)">
+          <option value="">— اختر اسم المعلم —</option>
+        </select>
+      </div>
+      <div class="id-box">
+        <span>رقم الهوية</span>
+        <span class="id-val" id="idv">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-bar" id="savebar">
+    <span class="warn">⚠️ يوجد تعديلات غير محفوظة</span>
+    <div class="btn-row">
+      <span class="saved-msg" id="savedmsg">✅ تم الحفظ</span>
+      <button class="ebtn" onclick="exportCSV()">📥 تصدير CSV</button>
+      <button class="ebtn" onclick="window.print()">🖨️ طباعة</button>
+      <button class="sbtn" onclick="saveData()">💾 حفظ التعديلات</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabsbar" style="display:none">
+    <button class="tab on" onclick="swTab('overview')">📋 نظرة عامة</button>
+    <button class="tab" onclick="swTab('weekly')">📅 المتابعة الأسبوعية</button>
+    <button class="tab" onclick="swTab('tasks')">✅ المهام والتخصص</button>
+    <button class="tab" onclick="swTab('monthly')">📆 الأعمال الشهرية</button>
+  </div>
+
+  <div class="empty" id="emp">
+    <div class="ico">👨‍🏫</div>
+    <p>اختر اسم المعلم من القائمة أعلاه لعرض وتعديل بيانات التقييم</p>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="tc on" id="tab-overview" style="display:none">
+    <div id="score-sec" class="score-sec"></div>
+    <div class="stats" id="stats"></div>
+    <div class="tw">
+      <div class="th"><h3>📊 ملخص التقييم الأسبوعي</h3><span>🖊️ انقر على أي تقييم لتعديله</span></div>
+      <div class="ovx"><table><thead><tr>
+        <th>الأسبوع</th><th>الطابور</th><th>الإشراف</th><th>دخول الحصص</th>
+        <th>مجتمعات التعلم</th><th>إعداد الحصص</th><th>الخطط الأسبوعية</th>
+        <th>التوصيات</th><th>التوجيهات</th><th>متابعة التكليفات</th>
+      </tr></thead><tbody id="ov-tb"></tbody></table></div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:var(--green)"></div>متميز</div>
+        <div class="li"><div class="ld" style="background:var(--yellow)"></div>جيد جداً</div>
+        <div class="li"><div class="ld" style="background:var(--orange)"></div>جيد</div>
+        <div class="li"><div class="ld" style="background:var(--brown)"></div>مرضي</div>
+        <div class="li"><div class="ld" style="background:var(--red)"></div>غير مرضٍ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="tc" id="tab-weekly">
+    <div class="tw">
+      <div class="th"><h3>📅 جدول المتابعة الأسبوعية التفصيلي</h3><span>🖊️ انقر على أي خانة لتغيير التقييم</span></div>
+      <div class="ovx"><table><thead><tr>
+        <th>الأسبوع</th><th>الطابور</th><th>الإشراف</th><th>دخول الحصص</th>
+        <th>مجتمعات التعلم</th><th>إعداد الحصص</th><th>الخطط الأسبوعية</th>
+        <th>التوصيات</th><th>التوجيهات</th><th>متابعة التكليفات</th>
+      </tr></thead><tbody id="wk-tb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="tc" id="tab-tasks">
+    <div class="spec-sec">
+      <h3>📝 بيانات التخصص والبطاقة</h3>
+      <div class="spec-row">
+        <div class="sf"><label>اسم المعلم</label><input type="text" class="sinp" id="sp-name" readonly></div>
+        <div class="sf"><label>رقم الهوية</label><input type="text" class="sinp" id="sp-id" readonly></div>
+        <div class="sf"><label>التخصص</label><input type="text" class="sinp" id="sp-spec" placeholder="مثال: رياضيات" oninput="markDirty()"></div>
+        <div class="sf"><label>الفصل الدراسي</label><input type="text" class="sinp" id="sp-sem" placeholder="مثال: الأول" oninput="markDirty()"></div>
+        <div class="sf"><label>العام الدراسي</label><input type="text" class="sinp" id="sp-year" value="1447هـ" oninput="markDirty()"></div>
+      </div>
+    </div>
+    <div class="tg-grid" id="tg-grid"></div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="tc" id="tab-monthly">
+    <div class="tw">
+      <div class="th"><h3>📆 الأعمال الشهرية</h3><span>🖊️ انقر على أي خانة لتعديلها</span></div>
+      <div class="ovx"><table><thead><tr>
+        <th>الشهر</th><th>تاريخ المتابعة</th><th>المناوبة</th>
+        <th>زيارات متبادلة</th><th>السجلات</th><th>ورش عمل</th>
+        <th>كتب الطلاب</th><th>مبادرات نوعية</th>
+      </tr></thead><tbody id="mo-tb"></tbody></table></div>
+    </div>
+    <div style="padding:14px 20px">
+      <button class="ebtn" onclick="addMonth()">➕ إضافة شهر</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TEACHERS=[
+  {name:'ابراهيم ناصر شولان',id:1063227878},
+  {name:'احمد ابراهيم الحازمي',id:1053003396},
+  {name:'احمد بن صديق الأمير',id:1061300925},
+  {name:'احمد دعاك معافا',id:1065945618},
+  {name:'الحسين اميني سالم',id:1064190653},
+  {name:'إبراهيم حسين صيادي فقيه',id:1006627499},
+  {name:'أحمد علي الهاشمي الحازمي',id:1061997076},
+  {name:'حسن بن علي بن الأمير',id:1028624763},
+  {name:'حسن علي الحازمي',id:1058008135},
+  {name:'حسين بن محمد بن زولي',id:1063681116},
+  {name:'حمود محمد الحازمي',id:1063251480},
+  {name:'خالد حسن الحازمي',id:1065744342},
+  {name:'عادل عيسى زعله',id:1088992126},
+  {name:'عبد العزيز علي خواجي',id:1052294673},
+  {name:'عبدالاءله ابراهيم الحازمي',id:1084266319},
+  {name:'عبدالاله بن اسماعيل معافا',id:1050686151},
+  {name:'عبدالباسط بن محمد بن الضمدي',id:1020431159},
+  {name:'عبدالوهاب ابراهيم جعفري',id:1063517054},
+  {name:'علي بن عبده بن عيساوي',id:1029052386},
+  {name:'علي حنين حريصي',id:1088324627},
+  {name:'علي عبدالله طواشي',id:1064705450},
+  {name:'ماجد بن علي بن جباري',id:1077135083},
+  {name:'محسن بن احمد بن حكمي',id:1050189388},
+  {name:'محمد احمد عقيشي',id:1079700397},
+  {name:'محمد بن حسين بن هاشمي',id:1052789789},
+  {name:'محمد عبده عيساوي',id:1026035350},
+  {name:'محمد علي الثمالي',id:1090809094},
+  {name:'منصور سلطان فقيه',id:1035490067},
+  {name:'نايف محمد مجلي',id:1080252545},
+];
+
+const WEEKS=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن',
+             'التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر',
+             'الخامس عشر','السادس عشر','السابع عشر','الثامن عشر'];
+
+const WK_COLS=['الطابور','الإشراف','دخول الحصص','مجتمعات التعلم','إعداد الحصص',
+               'الخطط الأسبوعية','التوصيات','التوجيهات','متابعة التكليفات'];
+
+const TASK_GROUPS=[
+  {title:'المجموعة الأولى',tasks:['التوزيع','الاختبار القبلي','تحليل النتائج','تصنيف الطلاب']},
+  {title:'المجموعة الثانية',tasks:['الخطط العلاجية','الخطط الإثرائية','البعدي','ملف الإنجاز']},
+  {title:'المجموعة الثالثة',tasks:['الخطط العلاجية','الخطط الإثرائية','البعدي','ملف الإنجاز']},
+];
+
+const MONTHS=['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية',
+              'رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+
+const RATINGS=[
+  {label:'متميز',cls:'m',score:5},
+  {label:'جيد جداً',cls:'jj',score:4},
+  {label:'جيد',cls:'j',score:3},
+  {label:'مرضي',cls:'mr',score:2},
+  {label:'غير مرضٍ',cls:'gm',score:1},
+];
+
+let DB={}, curIdx=null, dirty=false, openPopId=null;
+
+function getRCls(r){
+  if(!r)return 'jj';
+  const t=r.trim();
+  if(t==='متميز')return 'm';
+  if(t.includes('جيد جداً'))return 'jj';
+  if(t==='جيد')return 'j';
+  if(t.includes('مرضي'))return 'mr';
+  if(t.includes('غير'))return 'gm';
+  return 'jj';
+}
+function getRLbl(r){
+  if(!r)return 'جيد جداً';
+  const t=r.trim();
+  if(t==='متميز')return 'متميز';
+  if(t.includes('جيد جداً'))return 'جيد جداً';
+  if(t==='جيد')return 'جيد';
+  if(t.includes('مرضي'))return 'مرضي';
+  if(t.includes('غير'))return 'غير مرضٍ';
+  return 'جيد جداً';
+}
+function getScore(r){return{m:5,jj:4,j:3,mr:2,gm:1}[getRCls(r)]||4;}
+
+function badge(r){return`<span class="rb ${getRCls(r)}">${getRLbl(r)}</span>`;}
+
+function getOverall(avg){
+  if(avg>=4.5)return{label:'متميز',c:'c-m',desc:'يطبق المعايير بابتكار ويؤثر إيجابياً في زملائه'};
+  if(avg>=3.5)return{label:'جيد جداً',c:'c-jj',desc:'يطبق كافة المعايير المطلوبة بدقة'};
+  if(avg>=2.5)return{label:'جيد',c:'c-j',desc:'يطبق المعايير الأساسية مع وجود ملاحظات بسيطة'};
+  if(avg>=1.5)return{label:'مرضي',c:'c-r',desc:'يحتاج إلى خطة تطويرية مكثفة'};
+  return{label:'غير مرضٍ',c:'c-gm',desc:'إخفاق في المتطلبات الأساسية'};
+}
+
+function defaultData(){
+  return{
+    weekly:WEEKS.map(()=>WK_COLS.map(()=>'جيد جداً')),
+    tasks:TASK_GROUPS.map(()=>({subject:'',grade:'',items:Array(4).fill('جيد جداً')})),
+    monthly:[{month:'محرم',date:'',mna:'',visits:'',records:'',workshops:'',books:'',initiatives:''}],
+    spec:'',sem:'',year:'1447هـ'
+  };
+}
+
+/* ---- POPUP ---- */
+function openPop(e,section,r,c){
+  e.stopPropagation();
+  const pid=`pop-${section}-${r}-${c}`;
+  if(openPopId&&openPopId!==pid){
+    const prev=document.getElementById(openPopId);
+    if(prev)prev.classList.remove('open');
+  }
+  const pop=document.getElementById(pid);
+  if(pop){pop.classList.toggle('open');openPopId=pop.classList.contains('open')?pid:null;}
+}
+document.addEventListener('click',()=>{
+  if(openPopId){const p=document.getElementById(openPopId);if(p)p.classList.remove('open');openPopId=null;}
+});
+
+function setRating(section,r,c,val){
+  const d=DB[curIdx];
+  if(section==='ov'||section==='wk'){d.weekly[r][c]=val;}
+  else if(section==='task'){d.tasks[r].items[c]=val;}
+  markDirty();
+  const pop=document.getElementById(`pop-${section}-${r}-${c}`);
+  if(pop)pop.classList.remove('open');
+  openPopId=null;
+  if(section==='ov'){renderOvTable();renderScoreStats();}
+  else if(section==='wk'){renderWkTable();}
+  else{renderTasks();}
+  showToast(`✏️ تم تعديل التقييم إلى: ${val}`);
+}
+
+/* ---- RENDER POPUP HTML ---- */
+function popHtml(section,wi,ci){
+  return`<div class="rating-popup" id="pop-${section}-${wi}-${ci}">
+    ${RATINGS.map(r=>`<div class="rp-opt ${r.cls}" onclick="setRating('${section}',${wi},${ci},'${r.label}')">${r.label}</div>`).join('')}
+  </div>`;}
+
+/* ---- RENDER TABLE ---- */
+function buildTableRows(weekly,section){
+  return WEEKS.map((week,wi)=>`<tr>
+    <td class="wk">${week}</td>
+    ${weekly[wi].map((cell,ci)=>`
+      <td class="edit-cell" id="cell-${section}-${wi}-${ci}">
+        <span class="rb ${getRCls(cell)}" onclick="openPop(event,'${section}',${wi},${ci})">${getRLbl(cell)}</span>
+        ${popHtml(section,wi,ci)}
+      </td>`).join('')}
+  </tr>`).join('');}
+
+/* ---- OVERVIEW ---- */
+function renderScoreStats(){
+  const d=DB[curIdx];const t=TEACHERS[curIdx];
+  const cnts={m:0,jj:0,j:0,mr:0,gm:0};
+  let tot=0,sum=0;
+  d.weekly.forEach(row=>row.forEach(cell=>{cnts[getRCls(cell)]++;sum+=getScore(cell);tot++;}));
+  const avg=sum/tot;const ov=getOverall(avg);const pct=Math.round(avg/5*100);
+  document.getElementById('score-sec').innerHTML=`
+    <div class="s-circle ${ov.c}"><span class="s-pct">${pct}%</span><span class="s-lbl">النسبة</span></div>
+    <div class="s-info">
+      <h2>${t.name}</h2>
+      <p>رقم الهوية: <strong style="color:var(--teal-l)">${t.id}</strong>&nbsp;|&nbsp;إجمالي التقييمات: <strong>${tot}</strong> عنصر
+      ${d.spec?`&nbsp;|&nbsp;التخصص: <strong style="color:var(--teal-l)">${d.spec}</strong>`:''}
+      ${d.sem?`&nbsp;|&nbsp;الفصل: <strong>${d.sem}</strong>`:''}
+      </p>
+      <div class="s-desc">التقييم العام: <span class="rb ${ov.c.replace('c-','')}" style="margin-right:6px">${ov.label}</span>&nbsp;${ov.desc}</div>
+    </div>`;
+  const smap=[{k:'m',c:'g',l:'متميز'},{k:'jj',c:'y',l:'جيد جداً'},{k:'j',c:'o',l:'جيد'},{k:'mr',c:'br',l:'مرضي'},{k:'gm',c:'r',l:'غير مرضٍ'}];
+  document.getElementById('stats').innerHTML=smap.map(s=>`
+    <div class="sc ${s.c}"><div class="n">${cnts[s.k]}</div><div class="l">${s.l}</div><div class="p">${tot>0?Math.round(cnts[s.k]/tot*100):0}%</div></div>`).join('');
+}
+function renderOvTable(){document.getElementById('ov-tb').innerHTML=buildTableRows(DB[curIdx].weekly,'ov');}
+
+/* ---- WEEKLY ---- */
+function renderWkTable(){document.getElementById('wk-tb').innerHTML=buildTableRows(DB[curIdx].weekly,'wk');}
+
+/* ---- TASKS ---- */
+function renderTasks(){
+  const d=DB[curIdx];
+  document.getElementById('tg-grid').innerHTML=TASK_GROUPS.map((g,gi)=>`
+    <div class="tg">
+      <div class="tg-hdr">
+        <h4>📌 ${g.title}</h4>
+        <div class="tg-meta">
+          <input class="tg-inp" placeholder="المادة الدراسية" value="${d.tasks[gi].subject||''}"
+                 oninput="DB[curIdx].tasks[${gi}].subject=this.value;markDirty()">
+          <input class="tg-inp" placeholder="الصف" value="${d.tasks[gi].grade||''}"
+                 oninput="DB[curIdx].tasks[${gi}].grade=this.value;markDirty()">
+        </div>
+      </div>
+      ${g.tasks.map((task,ti)=>`
+        <div class="trow">
+          <span class="trow-name">${task}</span>
+          <div class="edit-cell">
+            <span class="rb ${getRCls(d.tasks[gi].items[ti])}" onclick="openPop(event,'task',${gi},${ti})">${getRLbl(d.tasks[gi].items[ti])}</span>
+            ${popHtml('task',gi,ti)}
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+/* ---- MONTHLY ---- */
+function renderMonthly(){
+  const d=DB[curIdx];
+  const MCOLS=['date','mna','visits','records','workshops','books','initiatives'];
+  const MPHD=['تاريخ المتابعة','المناوبة','زيارات متبادلة','السجلات','ورش عمل','كتب الطلاب','مبادرات نوعية'];
+  document.getElementById('mo-tb').innerHTML=d.monthly.map((row,ri)=>`
+    <tr>
+      <td><select class="msel" onchange="DB[curIdx].monthly[${ri}].month=this.value;markDirty()">
+        ${MONTHS.map(m=>`<option value="${m}"${row.month===m?' selected':''}>${m}</option>`).join('')}
+      </select></td>
+      ${MCOLS.map((k,ki)=>`<td><input class="minp" type="text" value="${row[k]||''}" placeholder="${MPHD[ki]}"
+        oninput="DB[curIdx].monthly[${ri}]['${k}']=this.value;markDirty()"></td>`).join('')}
+    </tr>`).join('');
+}
+
+function addMonth(){
+  DB[curIdx].monthly.push({month:'محرم',date:'',mna:'',visits:'',records:'',workshops:'',books:'',initiatives:''});
+  markDirty();renderMonthly();
+}
+
+/* ---- SPEC INPUTS ---- */
+function syncSpec(){
+  const d=DB[curIdx];const t=TEACHERS[curIdx];
+  document.getElementById('sp-name').value=t.name;
+  document.getElementById('sp-id').value=t.id;
+  document.getElementById('sp-spec').value=d.spec||'';
+  document.getElementById('sp-sem').value=d.sem||'';
+  document.getElementById('sp-year').value=d.year||'1447هـ';
+}
+
+/* ---- DIRTY / SAVE ---- */
+function markDirty(){
+  dirty=true;
+  if(curIdx!==null){
+    DB[curIdx].spec=document.getElementById('sp-spec').value||DB[curIdx].spec||'';
+    DB[curIdx].sem=document.getElementById('sp-sem').value||DB[curIdx].sem||'';
+    DB[curIdx].year=document.getElementById('sp-year').value||DB[curIdx].year||'1447هـ';
+  }
+  document.getElementById('savebar').classList.add('show');
+  document.getElementById('savedmsg').style.display='none';
+}
+
+function saveData(){
+  if(curIdx===null)return;
+  // Sync text inputs before saving
+  DB[curIdx].spec=document.getElementById('sp-spec').value;
+  DB[curIdx].sem=document.getElementById('sp-sem').value;
+  DB[curIdx].year=document.getElementById('sp-year').value;
+  try{sessionStorage.setItem('tdb_'+curIdx,JSON.stringify(DB[curIdx]));}catch(e){}
+  dirty=false;
+  document.getElementById('savebar').classList.remove('show');
+  const sm=document.getElementById('savedmsg');
+  sm.style.display='block';
+  setTimeout(()=>sm.style.display='none',3000);
+  renderScoreStats();
+  showToast('💾 تم حفظ بيانات '+TEACHERS[curIdx].name+' بنجاح!');
+}
+
+/* ---- EXPORT CSV ---- */
+function exportCSV(){
+  if(curIdx===null)return;
+  const t=TEACHERS[curIdx];const d=DB[curIdx];
+  let csv='\uFEFF';
+  csv+=`اسم المعلم,${t.name}\nرقم الهوية,${t.id}\nالتخصص,${d.spec||''}\nالفصل,${d.sem||''}\nالعام,${d.year||''}\n\n`;
+  csv+=`الأسبوع,${WK_COLS.join(',')}\n`;
+  WEEKS.forEach((w,wi)=>csv+=`${w},${d.weekly[wi].map(c=>getRLbl(c)).join(',')}\n`);
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`تقييم_${t.name}.csv`;a.click();
+  showToast('📥 تم تصدير ملف CSV');
+}
+
+/* ---- LOAD TEACHER ---- */
+function loadTeacher(v){
+  if(v===''){
+    document.getElementById('emp').style.display='block';
+    document.getElementById('tabsbar').style.display='none';
+    ['tab-overview','tab-weekly','tab-tasks','tab-monthly'].forEach(id=>{
+      const el=document.getElementById(id);el.style.display='none';el.classList.remove('on');
+    });
+    document.getElementById('idv').textContent='—';
+    document.getElementById('savebar').classList.remove('show');
+    return;
+  }
+  curIdx=parseInt(v);
+  const t=TEACHERS[curIdx];
+  document.getElementById('idv').textContent=t.id;
+  document.getElementById('emp').style.display='none';
+  document.getElementById('tabsbar').style.display='flex';
+  if(!DB[curIdx]){
+    try{const s=sessionStorage.getItem('tdb_'+curIdx);DB[curIdx]=s?JSON.parse(s):defaultData();}
+    catch(e){DB[curIdx]=defaultData();}
+  }
+  dirty=false;
+  document.getElementById('savebar').classList.remove('show');
+  document.getElementById('savedmsg').style.display='none';
+  renderScoreStats();renderOvTable();renderWkTable();renderTasks();renderMonthly();syncSpec();
+  swTab('overview');
+}
+
+/* ---- SWITCH TAB ---- */
+function swTab(name){
+  const map={overview:'tab-overview',weekly:'tab-weekly',tasks:'tab-tasks',monthly:'tab-monthly'};
+  document.querySelectorAll('.tab').forEach((b,i)=>{
+    b.classList.toggle('on',['overview','weekly','tasks','monthly'][i]===name);
+  });
+  Object.entries(map).forEach(([k,id])=>{
+    const el=document.getElementById(id);
+    el.style.display=(k===name)?'block':'none';
+    el.classList.toggle('on',k===name);
+  });
+}
+
+/* ---- TOAST ---- */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ---- INIT ---- */
+function init(){
+  const sel=document.getElementById('tsel');
+  [...TEACHERS].sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(t=>{
+    const ri=TEACHERS.indexOf(t);
+    const opt=document.createElement('option');
+    opt.value=ri;opt.textContent=t.name;sel.appendChild(opt);
+  });
+  document.getElementById('tc').textContent=TEACHERS.length;
+}
+init();
+</script>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== SUPABASE CONFIG =====
+const SUPA_URL = 'https://banhebdvihodggcidcxo.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJhbmhlYmR2aWhvZGdnY2lkY3hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NDg4NTUsImV4cCI6MjA4ODUyNDg1NX0.PJlk0DqyOnD_u_DvJ9XLphaT3OlciqyOu8K_yWvpF4w';
+const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ===== OVERRIDE SAVE =====
+async function saveData() {
+  if (curIdx === null) return;
+  // Sync spec fields
+  DB[curIdx].spec  = document.getElementById('sp-spec').value;
+  DB[curIdx].sem   = document.getElementById('sp-sem').value;
+  DB[curIdx].year  = document.getElementById('sp-year').value;
+
+  const t = TEACHERS[curIdx];
+  const payload = {
+    teacher_id:   curIdx,
+    teacher_name: t.name,
+    data:         DB[curIdx],
+    updated_at:   new Date().toISOString()
+  };
+
+  showToast('⏳ جاري الحفظ...');
+
+  // Upsert (insert or update)
+  const { error } = await supa
+    .from('teacher_ratings')
+    .upsert(payload, { onConflict: 'teacher_id' });
+
+  if (error) {
+    showToast('❌ خطأ في الحفظ: ' + error.message);
+    console.error(error);
+    return;
+  }
+
+  dirty = false;
+  document.getElementById('savebar').classList.remove('show');
+  const sm = document.getElementById('savedmsg');
+  sm.style.display = 'block';
+  setTimeout(() => sm.style.display = 'none', 3000);
+  renderScoreStats();
+  showToast('✅ تم الحفظ على السحابة بنجاح!');
+}
+
+// ===== OVERRIDE LOAD TEACHER (add cloud fetch) =====
+const _origLoad = loadTeacher;
+async function loadTeacher(v) {
+  if (v === '') { _origLoad(v); return; }
+
+  curIdx = parseInt(v);
+  const t = TEACHERS[curIdx];
+  document.getElementById('idv').textContent = t.id;
+  document.getElementById('emp').style.display = 'none';
+  document.getElementById('tabsbar').style.display = 'flex';
+
+  // Show loading indicator
+  showToast('⏳ جاري تحميل البيانات...');
+
+  // Try fetch from Supabase first
+  const { data, error } = await supa
+    .from('teacher_ratings')
+    .select('data')
+    .eq('teacher_id', curIdx)
+    .single();
+
+  if (data && data.data) {
+    DB[curIdx] = data.data;
+    showToast('☁️ تم تحميل البيانات من السحابة');
+  } else {
+    if (!DB[curIdx]) DB[curIdx] = defaultData();
+    showToast('📋 بيانات افتراضية — ابدأ التعديل واحفظ');
+  }
+
+  dirty = false;
+  document.getElementById('savebar').classList.remove('show');
+  document.getElementById('savedmsg').style.display = 'none';
+
+  renderScoreStats();
+  renderOvTable();
+  renderWkTable();
+  renderTasks();
+  renderMonthly();
+  syncSpec();
+  swTab('overview');
+}
+</script>
+
+</body>
+</html>
